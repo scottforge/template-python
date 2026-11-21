@@ -22,6 +22,16 @@ It is optimized for both human and AI-assisted development.
 - Formatter-compatible linting takes precedence over redundant formatting checks.
 - Agent-generated changes must not weaken validation to achieve passing checks.
 
+### Validation
+
+The template must pass the following checks:
+- Dependency synchronization using the committed lockfile.
+- Ruff formatting and linting.
+- ty static type checking.
+- pytest tests with coverage.
+- Building and executing the packaged application.
+- Git hooks and CI on supported platforms.
+
 ## Tooling decisions
 
 | Choice | Rationale |
@@ -52,9 +62,12 @@ uv add --dev ruff ty pytest pytest-cov prek
 ```
 
 Where:
-- `--package` creates a package layout with `src/` and `tests/`
+- `--package` creates a `src/` layout with an importable Python package.
 - `--build-backend uv` uses the uv build backend for packaging
 - `--no-workspace` avoids creating a workspace for multi-package projects
+
+Commit `uv.lock` to ensure reproducible dependency resolution.
+Use `uv sync --locked` in CI to prevent unintended lockfile changes.
 
 ### Ruff
 
@@ -87,9 +100,11 @@ Prek is used for fast Git hooks, which are configured in `prek.toml`.
 - [Configuration guide](https://prek.j178.dev/configuration)
 - [Quickstart: New to pre-commit style workflows](https://prek.j178.dev/quickstart/#new-to-pre-commit-style-workflows)
 
-To initialize Prek in a new repository:
+This was initialized with:
 ```bash
 uv run prek init
+uv run prek validate-config prek.toml
+uv run prek install
 ```
 
 The configuration enables both built-in and custom hooks:
@@ -120,6 +135,7 @@ Rules include:
 
 The `.gitignore` file is based on curated [GitHub gitignore templates](https://github.com/github/gitignore).
 It is intended to cover the most common environments and tools used in Python development.
+Most templates are copied verbatim, with minimal modifications where necessary.
 
 Generic files and operating systems:
 - [Archives](https://github.com/github/gitignore/blob/main/Global/Archives.gitignore)
@@ -146,3 +162,5 @@ AI development:
 
 Development and build tools:
 - [Python](https://github.com/github/gitignore/blob/main/Python.gitignore)
+
+> Custom rules can be appended to the end of `.gitignore` as needed.
