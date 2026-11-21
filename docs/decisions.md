@@ -1,0 +1,148 @@
+# Engineering decisions
+
+## Purpose
+
+This curated template provides a reproducible, strict, and minimal starting point for modern Python applications.
+It is optimized for both human and AI-assisted development.
+
+### Principles
+
+1. **Correctness first:** Catch defects with static analysis and tests before runtime.
+2. **Convention over configuration:** Prefer widely adopted standards with minimal customization.
+3. **Reproducibility:** Lock dependencies and use consistent validation across local development and CI.
+4. **Explicit exceptions:** Disable rules only when they conflict with project goals or produce unreasonable false positives.
+5. **Minimal dependencies:** Add tooling only when it fulfills a distinct requirement.
+6. **Maintainability:** Prefer configurations that remain understandable and practical as tools evolve.
+
+### Exceptions policy
+
+- Correctness rules should not be disabled globally.
+- Exceptions must target the narrowest reasonable scope.
+- Explain non-obvious exceptions with comments.
+- Formatter-compatible linting takes precedence over redundant formatting checks.
+- Agent-generated changes must not weaken validation to achieve passing checks.
+
+## Tooling decisions
+
+| Choice | Rationale |
+|---|---|
+| Python 3.14 | Modern features without legacy compatibility requirements |
+| pyproject.toml | Standard centralized tool configuration |
+| uv | Unified Python, environment, dependency, lockfile, and build management |
+| uv_build | Lightweight packaging for pure-Python projects |
+| Ruff | Unified formatting and linting |
+| ty | Fast, modern static type checking |
+| pytest | Flexible test organization and failure reporting |
+| pytest-cov | Branch and statement coverage reporting |
+| prek | Fast, repeatable Git hooks |
+| EditorConfig | Standardized editor configuration |
+| .gitattributes | Standardized line endings and text file handling |
+| .gitignore | Standardized ignore rules for common tools and environments |
+
+> Review major tooling decisions annually and when a significant new release changes the tradeoffs.
+> Evaluate alternatives against correctness, reproducibility, maintainability, speed, agent suitability, and portability.
+
+### Environment
+
+These commands were used to initialize the template:
+```bash
+uv init --package --build-backend uv --python 3.14 --no-workspace
+uv python pin 3.14
+uv add --dev ruff ty pytest pytest-cov prek
+```
+
+Where:
+- `--package` creates a package layout with `src/` and `tests/`
+- `--build-backend uv` uses the uv build backend for packaging
+- `--no-workspace` avoids creating a workspace for multi-package projects
+
+### Ruff
+
+Ruff is used for unified formatting and linting, defined in `pyproject.toml`.
+
+**Formatter**:
+- [Formatter configuration](https://docs.astral.sh/ruff/formatter/#configuration)
+- `docstring-code-format = true` enables formatting of code blocks in docstrings.
+- `line-ending = "auto"` uses the existing line ending of the file, letting `git` handle line endings based on `.gitattributes`.
+
+**Linter**:
+- This project uses [Linter rule categories](https://docs.astral.sh/ruff/linter/#rule-categories).
+- Security rules are enabled in this security-conscious template repo.
+- Pedantic and restriction are commented out, but can be enabled for stricter consistency enforcement.
+- Specific ignores are added to `pyproject.toml` as they are discovered too strict or against preferences.
+- [Ruff rules list](https://docs.astral.sh/ruff/rules).
+
+### Ty
+
+Type checking is configured to be strict and compatible with Ruff formatting and linting.
+
+**Type checker**:
+- [Recommended Configuration](https://docs.astral.sh/ty/coming-from-mypy-or-pyright/#recommended-configuration).
+- The `pyproject.toml` configuration is based on the **even stricter** recommended configuration.
+- Ruff also uses `extend-select` to include `ANN`, `PYI`, and `PGH003` rules.
+
+### Prek
+
+Prek is used for fast Git hooks, which are configured in `prek.toml`.
+- [Configuration guide](https://prek.j178.dev/configuration)
+- [Quickstart: New to pre-commit style workflows](https://prek.j178.dev/quickstart/#new-to-pre-commit-style-workflows)
+
+To initialize Prek in a new repository:
+```bash
+uv run prek init
+```
+
+The configuration enables both built-in and custom hooks:
+- Added several [Built-in Hooks](https://prek.j178.dev/reference/built-in-hooks).
+- The local `pre-commit` hook runs Ruff formatting, Ruff linting, and type checks.
+- The local `pre-push` hook runs tests before pushing to the remote repository.
+
+### Editor config
+
+The [`.editorconfig`](https://editorconfig.org/) defaults to UTF-8, LF, four-space indentation, a final newline, and no trailing whitespace.
+
+> Line endings should always match the `.gitattributes` configuration.
+> Git checks out text files with LF by default, with CRLF for Windows specific files.
+
+### Git attributes
+
+The `.gitattributes` file is based on curated [GitHub gitattributes templates](https://github.com/gitattributes/gitattributes).
+
+Rules include:
+- [Common](https://github.com/gitattributes/gitattributes/blob/master/Common.gitattributes)
+- [Dev Container](https://github.com/gitattributes/gitattributes/blob/master/Global/DevContainer.gitattributes)
+- [Visual Studio Code](https://github.com/gitattributes/gitattributes/blob/master/Global/VisualStudioCode.gitattributes)
+- [Python](https://github.com/gitattributes/gitattributes/blob/master/Python.gitattributes)
+
+> Change in Common: Text files use `eol=lf` by default, instead of OS-specific line endings.
+
+### Git ignore
+
+The `.gitignore` file is based on curated [GitHub gitignore templates](https://github.com/github/gitignore).
+It is intended to cover the most common environments and tools used in Python development.
+
+Generic files and operating systems:
+- [Archives](https://github.com/github/gitignore/blob/main/Global/Archives.gitignore)
+- [Backup](https://github.com/github/gitignore/blob/main/Global/Backup.gitignore)
+- [Linux](https://github.com/github/gitignore/blob/main/Global/Linux.gitignore)
+- [macOS](https://github.com/github/gitignore/blob/main/Global/macOS.gitignore)
+- [Windows](https://github.com/github/gitignore/blob/main/Global/Windows.gitignore)
+
+IDEs and editors:
+- [Cursor](https://github.com/github/gitignore/blob/main/Global/Cursor.gitignore)
+- [Eclipse](https://github.com/github/gitignore/blob/main/Global/Eclipse.gitignore)
+- [Emacs](https://github.com/github/gitignore/blob/main/Global/Emacs.gitignore)
+- [JetBrains (PyCharm)](https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore)
+- [Kate](https://github.com/github/gitignore/blob/main/Global/Kate.gitignore)
+- [KDevelop4](https://github.com/github/gitignore/blob/main/Global/KDevelop4.gitignore)
+- [Sublime Text](https://github.com/github/gitignore/blob/main/Global/SublimeText.gitignore)
+- [Vim](https://github.com/github/gitignore/blob/main/Global/Vim.gitignore)
+- [Visual Studio Code](https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore)
+- [Zed](https://github.com/github/gitignore/blob/main/Global/Zed.gitignore)
+
+AI development:
+- [Agents](https://github.com/github/gitignore/blob/main/Global/Agents.gitignore)
+- [Oh My OpenAgent](https://github.com/github/gitignore/blob/main/Global/OhMyOpenAgent.gitignore)
+
+Development and build tools:
+- [Python](https://github.com/github/gitignore/blob/main/Python.gitignore)
