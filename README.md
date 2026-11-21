@@ -58,6 +58,15 @@ To run all hooks manually:
 uv run prek run --all-files
 ```
 
+### Continuous integration
+
+Quality, Tests, and Build run on pull requests targeting `main`, pushes to `main`, and manual dispatch.
+
+- **Quality:** Ruff, ty, prek, and actionlint checks.
+- **Tests:** pytest coverage on Linux with Python 3.14 and 3.15, and on Windows and macOS with Python 3.14.
+- **Build:** Build the source distribution and wheel, check them with Twine, install the wheel in an isolated environment, and smoke-test the CLI.
+- **Security:** Audits locked dependencies on pull requests targeting `main`, weekly on Monday, and on manual dispatch. Runs dependency review on eligible pull requests.
+
 ## License
 
 This project is licensed under the MIT License.

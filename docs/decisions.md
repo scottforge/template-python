@@ -112,6 +112,37 @@ The configuration enables both built-in and custom hooks:
 - The local `pre-commit` hook runs Ruff formatting, Ruff linting, and type checks.
 - The local `pre-push` hook runs tests before pushing to the remote repository.
 
+### Continuous integration
+
+[GitHub Actions](https://docs.github.com/en/actions) enforces the same quality standards used locally.
+
+**Quality checks:**
+- Run Ruff, ty, prek, and actionlint checks once on Linux rather than duplicating them.
+- [Using uv in GitHub Actions](https://docs.astral.sh/uv/guides/integration/github)
+- [Prek CI integration](https://prek.j178.dev/ci)
+
+**Tests:**
+- Test Python 3.14 on Linux, Windows, and macOS.
+- Test Python 3.15 on Linux for forward compatibility.
+- Collect pytest coverage across the test matrix.
+
+**Build:**
+- Build both the source distribution and wheel, then validate them with Twine.
+- Install the wheel in an isolated environment for a CLI smoke test.
+
+**Security:**
+- [GitHub Dependency Review](https://github.com/actions/dependency-review-action)
+- Audit locked dependencies on pull requests targeting `main`, weekly on Monday at 07:17 UTC, and on manual dispatch.
+- Run dependency review only on pull requests to eligible non-fork repositories with the dependency graph enabled.
+  For eligible private repositories, enable GitHub Code Security and set the Actions repository variable `ENABLE_DEPENDENCY_REVIEW` to `true`.
+- Use read-only permissions unless elevated access is required.
+
+**Workflow decisions:**
+- Run quality, test, and build workflows on pull requests targeting `main`, pushes to `main`, and manual dispatch.
+- Keep release and deployment workflows optional.
+- Use the committed `uv.lock` for reproducibility.
+- Pin Actions to immutable commit SHAs.
+
 ### Editor config
 
 The [`.editorconfig`](https://editorconfig.org/) defaults to UTF-8, LF, four-space indentation, a final newline, and no trailing whitespace.
