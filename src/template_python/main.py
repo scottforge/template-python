@@ -11,8 +11,14 @@ def main() -> None:
     logger.debug("Starting the application...")
 
     # Add logic here
+    logger.info(greet("World"))
 
     logger.info("Stopping the application...")
+
+
+def greet(name: str) -> str:
+    """Return a greeting message."""
+    return f"Hello, {name}!"
 
 
 if __name__ == "__main__":
