@@ -53,7 +53,11 @@ docstring-code-format = true
 line-ending = "auto"
 
 [tool.ruff.lint]
-extend-select = ["ANN", "PYI", "PGH003"]
+extend-select = [
+    "ANN",
+    "PYI",
+    "blanket-type-ignore"
+]
 select = [
     "correctness",
     "suspicious",
@@ -61,9 +65,9 @@ select = [
     "performance",
     "style",
     "security",
-    # "formatting",  # Ruff formatter already handles formatting
-    # "pedantic",    # Improve consistency
-    # "restriction", # Specific prohibitions
+    "formatting",  # Ruff formatter already handles formatting
+    "pedantic",    # Improve consistency
+    "restriction", # Specific prohibitions
 ]
 ignore = [
     "incorrect-blank-line-before-class",  # Conflicts with blank-line-before-class

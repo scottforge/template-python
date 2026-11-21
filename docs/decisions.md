@@ -81,7 +81,7 @@ Ruff is used for unified formatting and linting, defined in `pyproject.toml`.
 **Linter**:
 - This project uses [Linter rule categories](https://docs.astral.sh/ruff/linter/#rule-categories).
 - Security rules are enabled in this security-conscious template repo.
-- Pedantic and restriction are commented out, but can be enabled for stricter consistency enforcement.
+- Pedantic and restriction are enabled for even stricter consistency enforcement by default.
 - Specific ignores are added to `pyproject.toml` as they are discovered too strict or against preferences.
 - [Ruff rules list](https://docs.astral.sh/ruff/rules).
 
