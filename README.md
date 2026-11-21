@@ -95,18 +95,22 @@ uv run ty check --fix
 
 > Some issues may require manual fixes.
 
-### Pre-commit hook
+### Prek hooks
 
-The hook automatically runs Ruff formatting, Ruff linting, and type checks before each commit.
+Several hooks are configured in `prek.toml`:
+- The `pre-commit` hook runs Ruff formatting, Ruff linting, and type checks.
+- The `pre-push` hook runs tests before pushing to the remote repository.
 
-Install the Git pre-commit hook:
+Validate and install all hooks with:
 ```bash
-uv run pre-commit install
+uv run prek validate-config prek.toml
+uv run prek install
 ```
 
 To run all hooks manually:
 ```bash
-uv run pre-commit run --all-files
+# Check all existing files
+uv run prek run --all-files
 ```
 
 ## License
