@@ -455,8 +455,7 @@ tags
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/*.code-snippets
-!*.code-workspace
+*.code-workspace
 
 # Built Visual Studio Code Extensions
 *.vsix
@@ -544,6 +543,11 @@ gemini-debug.log
 # .amazon-codewhisperer/
 # .tabnineignore
 # .tabnine/
+
+# Agent tool output written into the project
+.playwright-mcp/
+.remember/
+.superpowers/
 
 # GitHub Copilot
 # .github/copilot-instructions.md
