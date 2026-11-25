@@ -4,6 +4,28 @@ Aims to provide a universal template for Python projects, using modern tooling a
 Hand crafted for personal use and strict enforcement of code quality, especially for AI agents.
 See [decisions](docs/decisions.md) for rationale behind the choices made in this template.
 
+## Features
+
+- Python 3.14 with a `src/` layout for importable packages.
+- [UV](https://docs.astral.sh/uv) for unified environment, dependency, lockfile, and build management.
+- [Pytest](https://docs.pytest.org/en/stable/) for unit and integration testing with coverage reporting.
+- [Ruff](https://docs.astral.sh/ruff) for formatting and linting.
+- [Ty](https://docs.astral.sh/ty) for fast type checking.
+- [Prek](https://pypi.org/project/prek) for pre-commit and pre-push git hooks.
+
+### Application starter
+
+The template includes a runnable greeting CLI as a small example to adapt for a new project:
+
+- Type hints and Google-style docstrings are used throughout the codebase.
+- The main function parses command-line arguments, configures logging, performs error validation, and calls the greeting function.
+- `--name` (or `-n`) sets the name to greet. It defaults to `World`, so the CLI works without arguments.
+- The greeting function returns `Hello, <name>!` and rejects names longer than 20 characters, demonstrating an exception case.
+- Standard-library logging reports the greeting at INFO level and keeps application diagnostics separate from the CLI result.
+- Unit tests cover the greeting and verify that the entry point passes the parsed name through, showing how to test behavior.
+
+> This is a minimal end-to-end example of argument parsing, application logic, logging, and testing.
+
 ## Usage
 
 Install the required Python version and project dependencies, then run the project:
