@@ -25,6 +25,6 @@ def test_main_calls_greet(monkeypatch: pytest.MonkeyPatch, called: dict[str, str
 
     monkeypatch.setattr("template_python.main.greet", mock_greet)
 
-    main()
+    assert main([]) == 0
 
     assert called["name"] == "World"
