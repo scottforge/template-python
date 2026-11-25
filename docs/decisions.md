@@ -21,6 +21,7 @@ It is optimized for both human and AI-assisted development.
 - Explain non-obvious exceptions with comments.
 - Formatter-compatible linting takes precedence over redundant formatting checks.
 - Agent-generated changes must not weaken validation to achieve passing checks.
+- If a rule seems too strict, the agent should ask for human approval before disabling it.
 
 ### Validation
 
@@ -42,7 +43,9 @@ The template must pass the following checks:
 | uv_build | Lightweight packaging for pure-Python projects |
 | Ruff | Unified formatting and linting |
 | ty | Fast, modern static type checking |
-| pytest | Flexible test organization and failure reporting |
+| `logging` | Built-in and supports configurable handlers. |
+| `argparse` | Built-in with argument validation and help text generation. |
+| pytest | Fixtures, parametrization, readable assertions, and a broad plugin ecosystem.  |
 | pytest-cov | Branch and statement coverage reporting |
 | prek | Fast, repeatable Git hooks |
 | EditorConfig | Standardized editor configuration |
@@ -51,6 +54,12 @@ The template must pass the following checks:
 
 > Review major tooling decisions annually and when a significant new release changes the tradeoffs.
 > Evaluate alternatives against correctness, reproducibility, maintainability, speed, agent suitability, and portability.
+
+**Alternative libraries to consider:**
+- [`unittest`](https://docs.python.org/3/library/unittest.html) built-in library with test ergonomics and plugin support.
+- [Loguru](https://loguru.readthedocs.io/) offers a simpler logging API, convenient sinks, and richer exception output.
+- [Click](https://click.palletsprojects.com/) supports composable command groups.
+- [Typer](https://typer.tiangolo.com/) builds a type-hint-driven CLI on Click.
 
 ### Environment
 
@@ -69,7 +78,7 @@ Where:
 Commit `uv.lock` to ensure reproducible dependency resolution.
 Use `uv sync --locked` in CI to prevent unintended lockfile changes.
 
-### Ruff
+### format and lint
 
 Ruff is used for unified formatting and linting, defined in `pyproject.toml`.
 
@@ -85,16 +94,16 @@ Ruff is used for unified formatting and linting, defined in `pyproject.toml`.
 - Specific ignores are added to `pyproject.toml` as they are discovered too strict or against preferences.
 - [Ruff rules list](https://docs.astral.sh/ruff/rules).
 
-### Ty
+### Type check
 
-Type checking is configured to be strict and compatible with Ruff formatting and linting.
+Type checking is configured with `ty` to be strict and compatible with Ruff formatting and linting.
 
 **Type checker**:
 - [Recommended Configuration](https://docs.astral.sh/ty/coming-from-mypy-or-pyright/#recommended-configuration).
 - The `pyproject.toml` configuration is based on the **even stricter** recommended configuration.
 - Ruff also uses `extend-select` to include `ANN`, `PYI`, and `PGH003` rules.
 
-### Prek
+### Git hooks
 
 Prek is used for fast Git hooks, which are configured in `prek.toml`.
 - [Configuration guide](https://prek.j178.dev/configuration)
