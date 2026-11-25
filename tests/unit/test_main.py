@@ -10,12 +10,31 @@ def called() -> dict[str, str]:
     return {}
 
 
-def test_greet() -> None:
-    assert greet("Alice") == "Hello, Alice!"
-    assert greet("Bob") == "Hello, Bob!"
-    assert greet("") == "Hello, !"
+# Demonstrates how to use pytest.mark.parametrize to test multiple cases
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("Alice", "Hello, Alice!"),
+        ("Bob", "Hello, Bob!"),
+        ("", "Hello, !"),
+        ("a" * 20, f"Hello, {'a' * 20}!"),
+    ],
+)
+def test_greet(name: str, expected: str) -> None:
+    assert greet(name) == expected
 
 
+# Demonstrates how to test for exceptions using pytest.raises
+def test_greet_rejects_names_longer_than_twenty_characters() -> None:
+    long_name = "a" * 21
+    with pytest.raises(
+        ValueError,
+        match=r"^Name is too long, must be 20 characters or less\.$",
+    ):
+        _ = greet(long_name)
+
+
+# Demonstrates how to use monkeypatching to replace a function during testing
 def test_main_calls_greet(monkeypatch: pytest.MonkeyPatch, called: dict[str, str]) -> None:
     """Test that main calls greet with the correct argument."""
 
@@ -26,5 +45,4 @@ def test_main_calls_greet(monkeypatch: pytest.MonkeyPatch, called: dict[str, str
     monkeypatch.setattr("template_python.main.greet", mock_greet)
 
     assert main([]) == 0
-
     assert called["name"] == "World"
