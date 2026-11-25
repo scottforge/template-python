@@ -15,16 +15,23 @@ See [decisions](docs/decisions.md) for rationale behind the choices made in this
 
 ### Application starter
 
-The template includes a runnable greeting CLI as a small example to adapt for a new project:
+The template includes a runnable greeting CLI as a small example to adapt for a new project.
 
-- Type hints and Google-style docstrings are used throughout the codebase.
-- The main function parses command-line arguments, configures logging, performs error validation, and calls the greeting function.
-- `--name` (or `-n`) sets the name to greet. It defaults to `World`, so the CLI works without arguments.
-- The greeting function returns `Hello, <name>!` and rejects names longer than 20 characters, demonstrating an exception case.
-- Standard-library logging reports the greeting at INFO level and keeps application diagnostics separate from the CLI result.
-- Unit tests cover the greeting and verify that the entry point passes the parsed name through, showing how to test behavior.
+**Entrypoint:**
+- The `template-python` command enters `main()` in `src/template_python/main.py`.
+- `main.py` parses options, configures logging, calls the greeting logic, and maps failures to exit codes.
+- `greet()` returns `Hello, <name>!` and rejects names longer than 20 characters, which is a testable validation.
+- The CLI exits with 0 on success, 1 when the greeting fails validation, and 2 for command-line usage errors.
 
-> This is a minimal end-to-end example of argument parsing, application logic, logging, and testing.
+**Structure:**
+- Type hints and Google-style docstrings are used, properly formatted and linted with Ruff and Ty.
+- `cli/parser.py` defines the command-line interface with `argparse` and default values.
+- `config/logging.py` configures standard-library logging with a custom output format and extra `TRACE` log level.
+
+**Testing:**
+- Included tests demonstrate the use of fixtures, parametrization, monkeypatching, and exception assertions.
+- Unit tests exercise greeting inputs, the length boundary, exceptions, and `main()` in isolation.
+- Integration tests run the real CLI and check its arguments, exit status, and output streams.
 
 ## Usage
 
