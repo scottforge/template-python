@@ -86,7 +86,8 @@ ignore = [
     "undocumented-public-method",
 ]
 "tests/integration/**/*.py" = [
-    # "suspicious-subprocess-import",
+    "subprocess-without-shell-equals-true",
+    "suspicious-subprocess-import",
 ]
 
 [tool.ruff.lint.pydocstyle]

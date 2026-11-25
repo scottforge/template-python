@@ -54,6 +54,10 @@ uv run template-python --name Alex --log-level DEBUG
 
 ### Testing
 
+Tests are grouped by scope:
+- `tests/unit/` is for testing individual functions and classes in isolation.
+- `tests/integration/` is for testing the real application as a whole, including the CLI end-to-end.
+
 Run the test suite with coverage reporting:
 ```bash
 uv run pytest --cov=src --cov-report=term-missing
