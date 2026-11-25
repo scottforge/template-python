@@ -28,11 +28,26 @@ The template includes a runnable greeting CLI as a small example to adapt for a 
 
 ## Usage
 
-Install the required Python version and project dependencies, then run the project:
+Install the required Python version and dependencies, then run the project:
 ```bash
 uv python install 3.14
 uv sync
 uv run template-python
+```
+
+### Command-line arguments
+
+`template-python` accepts the following options:
+
+| Option | Description | Default |
+| ------ | ----------- | ------- |
+| `-n`, `--name NAME` | Name to greet. Names can be up to 20 characters. | `World` |
+| `-l`, `--log-level LEVEL` | Accepted levels: `TRACE`, `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`. | `INFO` |
+| `-h`, `--help` | Show the available options and exit. | |
+
+For example, greet Alex and set the log level to DEBUG:
+```bash
+uv run template-python --name Alex --log-level DEBUG
 ```
 
 ## Development

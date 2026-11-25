@@ -4,9 +4,10 @@ import logging
 import sys
 
 from .cli.parser import parse_args
+from .config.logging import configure_logging
 
-logger = logging.getLogger("app")
-logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+configure_logging("INFO")
 
 
 def greet(name: str) -> str:
@@ -39,13 +40,14 @@ def main(args: list[str] | None = None) -> int:
     """
     try:
         parsed = parse_args(args)
+        configure_logging(parsed.log_level)
     except ValueError:
         logger.exception("Usage error caught by main.")
         return 2
 
     try:
-        logger.debug("Application starting")
-        logger.info("Greeter: %s", greet(parsed.name))
+        logger.debug("Application starting...")
+        logger.info(greet(parsed.name))
 
         # Application logic enters from here.
 
@@ -53,7 +55,7 @@ def main(args: list[str] | None = None) -> int:
         logger.exception("Application error caught by main")
         return 1
 
-    logger.debug("Application stopping")
+    logger.debug("Application stopped.")
     return 0
 
 
