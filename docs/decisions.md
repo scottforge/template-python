@@ -118,6 +118,8 @@ uv run prek install
 
 The configuration enables both built-in and custom hooks:
 - Added several [Built-in Hooks](https://prek.j178.dev/reference/built-in-hooks).
+- Ensures source files follow the naming convention of `src/<package_name>/<module_name>.py`.
+- Ensures test files follow the naming convention of `tests/test_<module_name>.py`.
 - The local `pre-commit` hook runs Ruff formatting, Ruff linting, and type checks.
 - The local `pre-push` hook runs tests before pushing to the remote repository.
 
