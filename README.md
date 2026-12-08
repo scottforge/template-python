@@ -57,6 +57,16 @@ For example, greet Alex and set the log level to DEBUG:
 uv run template-python --name Alex --log-level DEBUG
 ```
 
+### VS Code tasks
+
+The template includes several VS Code tasks for common development workflows:
+- **Sync** - Installs dependencies and updates the lockfile.
+- **Run CLI** - Runs the `template-python` CLI without arguments.
+- **Test** - Runs the test suite with coverage reporting.
+- **Prek: Install hooks** - Installs the `pre-commit` and `pre-push` hooks.
+- **Prek: Run hooks, lint, and tests** - Runs all configured hooks, fixes formatting/linting, and runs the test suite.
+- **Prek: Uninstall hooks** - Uninstalls the `pre-commit` and `pre-push` hooks.
+
 ## Development
 
 ### Testing

@@ -1,0 +1,80 @@
+{
+  "tasks": [
+    {
+      "args": [
+        "sync",
+        "--locked"
+      ],
+      "command": "uv",
+      "label": "Sync",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "template-python"
+      ],
+      "command": "uv",
+      "label": "Run CLI",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "pytest",
+        "--cov=src",
+        "--cov-report=term-missing"
+      ],
+      "command": "uv",
+      "group": {
+        "isDefault": true,
+        "kind": "test"
+      },
+      "label": "Test",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "prek",
+        "install"
+      ],
+      "command": "uv",
+      "label": "Prek: Install hooks",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "prek",
+        "run",
+        "--all-files"
+      ],
+      "command": "uv",
+      "label": "Prek: Run hooks, lint, and tests",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "prek",
+        "uninstall"
+      ],
+      "command": "uv",
+      "label": "Prek: Uninstall hooks",
+      "problemMatcher": [],
+      "type": "process"
+    }
+  ],
+  "version": "2.0.0"
+}
