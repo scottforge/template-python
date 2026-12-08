@@ -794,3 +794,6 @@ __marimo__/
 
 ### Custom ###
 # Custom ignore rules can be added below this line
+
+# Developers can copy this file to `.vscode/settings.json` to enable them.
+!.vscode/settings.jsonc
