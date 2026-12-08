@@ -3,8 +3,24 @@ name: Build
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'src/**'
+      - '.python-version'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'README.md' # twine check --strict validates README rendering
+      - 'LICENSE' # shipped in the wheel and its metadata
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - 'src/**'
+      - '.python-version'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'README.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:
