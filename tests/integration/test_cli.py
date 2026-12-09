@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -42,10 +43,14 @@ def test_cli_greets_user(
 
 
 # Shows how to test the real cli for return codes and error messages
-def test_cli_rejects_names_longer_than_twenty_characters(cli_executable: str) -> None:
+@pytest.mark.parametrize("as_module", [False, True], ids=["installed", "module"])
+def test_cli_rejects_names_longer_than_twenty_characters(
+    cli_executable: str, as_module: bool
+) -> None:
     long_name = "a" * 21
+    command = [sys.executable, "-m", "template_python.main"] if as_module else [cli_executable]
     result = subprocess.run(
-        [cli_executable, "--name", long_name],
+        [*command, "--name", long_name],
         capture_output=True,
         check=False,
         encoding="utf-8",
