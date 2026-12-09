@@ -11,8 +11,9 @@ hooks = [
     { id = "check-added-large-files" },
     { id = "check-case-conflict" },
     { id = "check-illegal-windows-names" },
-    { id = "check-json" },
+    { id = "check-json", exclude = '^\.vscode/.*\.json$' },
     { id = "check-jsonc" },
+    { id = "check-jsonc", name = "check-jsonc (VS Code)", types = ["json"], files = '^\.vscode/.*\.json$', args = ["--allow-trailing-commas"] },
     { id = "check-merge-conflict" },
     { id = "check-symlinks" },
     { id = "check-toml" },
@@ -21,7 +22,7 @@ hooks = [
     { id = "detect-private-key" },
     { id = "end-of-file-fixer" },
     { id = "fix-byte-order-marker" },
-    { id = "pretty-format-json" },
+    { id = "pretty-format-json", exclude = '^\.vscode/.*\.json$' },
     { id = "trailing-whitespace" },
 ]
 
