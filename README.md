@@ -80,6 +80,8 @@ Run the test suite with coverage reporting:
 uv run pytest --cov=src --cov-report=term-missing
 ```
 
+> Minimum coverage is set to **80%** in `pyproject.toml`.
+
 ### Linting
 
 Check for formatting, linting, and type issues with:

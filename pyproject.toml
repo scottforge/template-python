@@ -27,6 +27,8 @@ dev = [
 
 [tool.coverage.run]
 branch = true
+fail_under = 80
+patch = ["subprocess"]
 
 [tool.coverage.report]
 show_missing = true
