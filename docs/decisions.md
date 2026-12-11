@@ -16,6 +16,7 @@ It is optimized for both human and AI-assisted development.
 
 ### Exceptions policy
 
+- Exceptions should live in `pyproject.toml` rather than in code comments.
 - Correctness rules should not be disabled globally.
 - Exceptions must target the narrowest reasonable scope.
 - Explain non-obvious exceptions with comments.

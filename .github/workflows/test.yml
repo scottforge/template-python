@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/**'
       - 'src/**'
+      - 'scripts/**'
       - 'tests/**'
       - '.python-version'
       - 'pyproject.toml'
@@ -15,6 +16,7 @@ on:
     paths:
       - '.github/workflows/**'
       - 'src/**'
+      - 'scripts/**'
       - 'tests/**'
       - '.python-version'
       - 'pyproject.toml'

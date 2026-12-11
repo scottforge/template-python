@@ -12,6 +12,8 @@ See [decisions](docs/decisions.md) for rationale behind the choices made in this
 - [Ruff](https://docs.astral.sh/ruff) for formatting and linting.
 - [Ty](https://docs.astral.sh/ty) for fast type checking.
 - [Prek](https://pypi.org/project/prek) for pre-commit and pre-push git hooks.
+- [GitHub Actions](https://docs.github.com/en/actions) for continuous integration and security auditing.
+- Script to rename the project and package, including imports, tests, docs, and CI.
 
 ### Application starter
 
@@ -32,6 +34,20 @@ The template includes a runnable greeting CLI as a small example to adapt for a 
 - Included tests demonstrate the use of fixtures, parametrization, monkeypatching, and exception assertions.
 - Unit tests exercise greeting inputs, the length boundary, exceptions, and `main()` in isolation.
 - Integration tests run the real CLI and check its arguments, exit status, and output streams.
+
+### Name your project
+
+From a fresh Git checkout, choose a lowercase project name with hyphens between words.
+The first command previews the replacements and package move. Add `--write` to apply them.
+
+```bash
+uv run scripts/rename_project.py real-project-name
+uv run scripts/rename_project.py real-project-name --write
+```
+
+The script updates tracked text files, including the package metadata, lockfile, imports, tests, docs, and CI.
+It moves the package directory under `src/` and leaves the changes unstaged for review.
+Run it once, then review `git status --short` and continue with setup below.
 
 ## Usage
 
