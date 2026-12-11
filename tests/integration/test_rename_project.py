@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,22 @@ def _git(root: Path, *arguments: str) -> bytes:
     return subprocess.run([git, *arguments], cwd=root, check=True, capture_output=True).stdout
 
 
+def _commit(root: Path) -> None:
+    _ = _git(root, "add", "-A")
+    _ = _git(
+        root,
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-m",
+        "fixture",
+    )
+
+
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     """Create an isolated repository with tracked and excluded file examples.
@@ -34,7 +51,10 @@ def checkout(tmp_path: Path) -> Path:
         ".gitignore": b"ignored.txt\n",
         "pyproject.toml": bytes(f'[project]\nname = "{OLD_HYPHEN}"\n', encoding="utf-8"),
         "uv.lock": bytes(
-            f'[[package]]\nname = "{OLD_HYPHEN}"\n\n[[package]]\nname = "pytest"\n',
+            (
+                f'[[package]]\nname = "{OLD_HYPHEN}"\nsource = {{ editable = "." }}\n\n'
+                '[[package]]\nname = "pytest"\n'
+            ),
             encoding="utf-8",
         ),
         "scripts/rename_project.py": (ROOT / "scripts" / "rename_project.py").read_bytes(),
@@ -50,19 +70,7 @@ def checkout(tmp_path: Path) -> Path:
         _ = path.write_bytes(content)
 
     _ = _git(root, "init", "-q")
-    _ = _git(root, "add", ".")
-    _ = _git(
-        root,
-        "-c",
-        "user.name=Fixture",
-        "-c",
-        "user.email=fixture@example.invalid",
-        "-c",
-        "commit.gpgsign=false",
-        "commit",
-        "-m",
-        "fixture",
-    )
+    _commit(root)
     _ = (root / "ignored.txt").write_text(OLD_HYPHEN, encoding="utf-8")
     return root
 
@@ -114,6 +122,58 @@ def test_preview_and_write_only_change_tracked_text(checkout: Path) -> None:
     failed = _run_renamer(checkout, "another-project", "--write")
     assert failed.returncode == 1
     assert failed.stderr
+
+
+def test_can_rename_again_after_committing(checkout: Path) -> None:
+    manifest = checkout / "pyproject.toml"
+    _ = manifest.write_text(
+        (
+            f'[project]\nname = "{OLD_HYPHEN}"\n\n'
+            f'[project.scripts]\n{OLD_HYPHEN} = "{OLD_IMPORT}.main:main"\n'
+        ),
+        encoding="utf-8",
+    )
+    imports = checkout / "imports.py"
+    _ = imports.write_text(f"import os, {OLD_IMPORT}\n", encoding="utf-8")
+    workflow = checkout / "build.yml"
+    workflow_text = "on:\n  push:\n    branches: [main]\nrun: $RUNNER_TEMP/wheel-venv/bin/{}\n"
+    _ = workflow.write_text(workflow_text.format(OLD_HYPHEN), encoding="utf-8")
+    entry_point = "def main():\n    return 0\n"
+    _ = (checkout / "src" / OLD_IMPORT / "main.py").write_text(entry_point, encoding="utf-8")
+    _ = (checkout / "unrelated.txt").write_text("application\n", encoding="utf-8")
+    _commit(checkout)
+
+    old_package = OLD_IMPORT
+    for name in ("new-name", "main", "editable", "app", "final-name", "final-final-name"):
+        result = _run_renamer(checkout, name, "--write", "--quiet")
+        assert result.returncode == 0, result.stderr
+        assert not result.stdout
+        assert ("'app' is short or single-word" in result.stderr) == (
+            name == "app" or old_package == "app"
+        )
+        package = name.replace("-", "_")
+        project = tomllib.loads(manifest.read_text(encoding="utf-8"))["project"]
+        assert project["name"] == name
+        assert project["scripts"] == {name: f"{package}.main:main"}
+        assert imports.read_text(encoding="utf-8") == f"import os, {package}\n"
+        assert workflow.read_text(encoding="utf-8") == workflow_text.format(name)
+        lock = tomllib.loads((checkout / "uv.lock").read_text(encoding="utf-8"))
+        assert lock["package"][0] == {"name": name, "source": {"editable": "."}}
+        assert (checkout / "src" / package / "main.py").read_text(encoding="utf-8") == entry_point
+        assert not (checkout / "src" / old_package).exists()
+        _commit(checkout)
+        old_package = package
+
+    assert (checkout / "unrelated.txt").read_text(encoding="utf-8") == "application\n"
+
+
+def test_preview_warns_for_short_hyphenated_name(checkout: Path) -> None:
+    result = _run_renamer(checkout, "a-b")
+
+    assert result.returncode == 0, result.stderr
+    assert "'a-b' is short or single-word" in result.stderr
+    assert "--diff" in result.stderr
+    assert "Dry run" in result.stdout
 
 
 @pytest.mark.parametrize(

@@ -18,21 +18,25 @@ Treat `[?]` blocks as unverified.
 uv run scripts/rename_project.py real-project-name [--write] [--diff] [--quiet]
 ```
 
-- Run from a checkout of the template with Git available.
+- Run from a Git checkout of the template or an already renamed project.
 - The name must start with a letter and use lowercase ASCII letters, digits, and single hyphens between words.
-- Reserved names, the original project name, and names already in `uv.lock` are rejected.
+- Reserved names, the current project name, and names already in `uv.lock` are rejected.
+- A current or requested name shorter than five characters or without a hyphen triggers a warning.
+  Review the diff for unrelated matches before applying.
 
 | Flag | Behavior |
 | --- | --- |
 | `--write` | Apply the rename. Without it, the script previews the rename without writing. |
 | `--diff` | Include a unified diff of the proposed text changes. Directory moves appear separately. |
-| `--quiet`, `--quite` | Suppress normal output, including `--diff`. Errors still go to stderr. |
+| `--quiet`, `--quite` | Suppress normal output, including `--diff`. Warnings and errors still go to stderr. |
 
 ## 2. Files and Git
 
 **[SPEC]**
-- The script replaces the four template spellings: kebab case, snake case, lowercase spaced, and title case.
-- It updates tracked UTF-8 text and skips symlinks, paths through symlinked directories, and files with NUL bytes.
+- The script reads the current `[project].name` from `pyproject.toml` and replaces its kebab-case, snake-case, lowercase spaced, and title-case spellings.
+- For a single-word current name, the script matches common import, CLI, and configuration references used by the template.
+  Check custom references in the diff.
+- It updates tracked UTF-8 text and skips the rename script itself, symlinks, paths through symlinked directories, and files with NUL bytes.
 - It moves the import package under `src/` and refuses to overwrite an existing destination.
 - Preview works with local changes. `--write` requires a clean checkout with no staged, unstaged, or unignored untracked changes.
 - `--write` also refuses Git index flags that can hide edits: `assume-unchanged` and `skip-worktree`.
@@ -41,6 +45,7 @@ uv run scripts/rename_project.py real-project-name [--write] [--diff] [--quiet]
 **[NOTE]**
 Check `git status --short` and `git diff` after applying.
 The moved package appears as deleted and untracked until you stage the rename.
+Commit the changes before applying another rename.
 
 ## 3. Output and exit codes
 

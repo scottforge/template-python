@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from io import StringIO, TextIOWrapper
 from pathlib import Path
 
-_TEMPLATE_WORDS = ("template", "python")
+_NAME_PATTERN = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
+_SHORT_NAME_LENGTH = 5
 _ENV_COMMANDS = {"activate", "deactivate", "git", "pip", "pip3", "python", "python3", "uv"}
 
 _logger = logging.getLogger(__name__)
@@ -67,6 +68,53 @@ def _git_output(root: Path, *args: str) -> bytes:
     return result.stdout
 
 
+def _single_word_pattern(path: Path, old: str) -> re.Pattern[str]:
+    # shortcut: distinguish the template's reference formats, not arbitrary source syntax.
+    module = rf"(?P<module>(?<=src/){old}|(?<![./:]){old}(?=\.[a-zA-Z_]))"
+    quoted = rf"(?<=[\"']){old}(?=[\"'])"
+    match path.name, path.suffix:
+        case "uv.lock", _:
+            spellings = rf'(?<=name = "){old}(?=")'
+        case _, ".toml":
+            command = rf"{old}(?=[ \t]*=[ \t]*[\"']{old}[.:])"
+            spellings = rf"{module}|{command}|{quoted}|{old.title()}"
+        case _, ".py":
+            imports = rf"(?P<imports>^[ \t]*(?:from[ \t]+{old}\b|import[ \t]+[^\r\n;#]+))"
+            command = rf"(?<=which\(\"){old}(?=\")|(?<=which\('){old}(?=')"
+            spellings = rf"{imports}|{module}|{command}"
+        case _, ".yml" | ".yaml":
+            spellings = rf"(?<=/bin/){old}"
+        case _:
+            spellings = rf"{module}|(?<![.:]){old}(?![ \t]*[:=]|\.[a-zA-Z_])|{old.title()}"
+    return re.compile(rf"(?m)(?<![\w-])(?:{spellings})(?![\w-])")
+
+
+def _replace_names(path: Path, text: str, replacements: dict[str, str]) -> tuple[str, int]:
+    old, new = next(iter(replacements.items()))
+    if "-" in old:
+        spellings = "|".join(re.escape(spelling) for spelling in replacements)
+        pattern = re.compile(rf"(?<![\w-])(?:{spellings})(?![\w-])")
+        return pattern.subn(lambda match: replacements[match[0]], text)
+
+    package = new.replace("-", "_")
+    pattern = _single_word_pattern(path, old)
+    count = 0
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal count
+        if match.lastgroup == "imports":
+            statement, renamed = re.subn(
+                rf"(\bfrom[ \t]+|\bimport[ \t]+|,[ \t]*){old}\b", rf"\g<1>{package}", match[0]
+            )
+            count += renamed
+            return statement
+        count += 1
+        return package if match.lastgroup == "module" else replacements[match[0]]
+
+    updated = pattern.sub(replace, text)
+    return updated, count
+
+
 def _plan(root: Path, replacements: dict[str, str]) -> dict[str, PlannedChange]:
     """Plan replacements in eligible tracked UTF-8 files without writing them.
 
@@ -75,12 +123,12 @@ def _plan(root: Path, replacements: dict[str, str]) -> dict[str, PlannedChange]:
     Returns:
         Changes keyed by checkout-relative POSIX paths.
     """
-    pattern = re.compile("|".join(re.escape(old) for old in replacements))
     changes: dict[str, PlannedChange] = {}
+    script = Path(__file__).resolve()
     tracked = _git_output(root, "ls-files", "-z", "--deduplicate")
     for entry in filter(None, tracked.split(b"\0")):
         path = root / os.fsdecode(entry)
-        if not path.is_file() or path.is_symlink() or path.resolve() != path:
+        if path == script or not path.is_file() or path.is_symlink() or path.resolve() != path:
             continue
         content = path.read_bytes()
         if b"\0" in content:
@@ -89,14 +137,23 @@ def _plan(root: Path, replacements: dict[str, str]) -> dict[str, PlannedChange]:
             text = content.decode("utf-8")
         except UnicodeDecodeError:
             continue
-        updated, count = pattern.subn(lambda match: replacements[match[0]], text)
+        updated, count = _replace_names(path, text, replacements)
         if updated != text:
             changes[path.relative_to(root).as_posix()] = PlannedChange(text, updated, count)
     return changes
 
 
-def _replacements(name: str) -> dict[str, str]:
-    """Validate a project name and map the four template spellings to it.
+def _project_name(manifest: dict[str, object]) -> str:
+    project = manifest.get("project")
+    name: object = project.get("name") if isinstance(project, dict) else None
+    if not isinstance(name, str) or not _NAME_PATTERN.fullmatch(name):
+        message = "pyproject.toml must have a lowercase kebab-case [project].name"
+        raise TypeError(message)
+    return name
+
+
+def _replacements(old_name: str, name: str) -> dict[str, str]:
+    """Validate a project name and map the current project spellings to it.
 
     Returns:
         Replacement strings for the four template spellings.
@@ -104,7 +161,7 @@ def _replacements(name: str) -> dict[str, str]:
     Raises:
         _InvalidNameError: If ``name`` is invalid, reserved, or unchanged.
     """
-    if not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", name):
+    if not _NAME_PATTERN.fullmatch(name):
         message = "name must be lowercase kebab-case and start with a letter"
         raise _InvalidNameError(message)
     package = name.replace("-", "_")
@@ -116,16 +173,17 @@ def _replacements(name: str) -> dict[str, str]:
     ):
         message = f"{name!r} is reserved; choose another project name"
         raise _InvalidNameError(message)
-    old_name = "-".join(_TEMPLATE_WORDS)
     if name == old_name:
         message = "new name is unchanged"
         raise _InvalidNameError(message)
-    return {
-        old_name: name,
-        "_".join(_TEMPLATE_WORDS): package,
-        " ".join(_TEMPLATE_WORDS): name.replace("-", " "),
-        " ".join(_TEMPLATE_WORDS).title(): name.replace("-", " ").title(),
-    }
+    old_spaced = old_name.replace("-", " ")
+    spaced = name.replace("-", " ")
+    replacements = {old_name: name}
+    if "-" in old_name:
+        replacements[old_name.replace("-", "_")] = package
+        replacements[old_spaced] = spaced
+    replacements[old_spaced.title()] = spaced.title()
+    return replacements
 
 
 def _check_dependency_name(lockfile: Path, name: str) -> None:
@@ -143,6 +201,31 @@ def _check_dependency_name(lockfile: Path, name: str) -> None:
     if any(isinstance(package, dict) and package.get("name") == name for package in packages):
         message = f"{name!r} is already a package in uv.lock"
         raise _InvalidNameError(message)
+
+
+def _validate_metadata(changes: dict[str, PlannedChange], name: str) -> None:
+    manifest, lockfile = changes.get("pyproject.toml"), changes.get("uv.lock")
+    if manifest is None or lockfile is None:
+        message = "expected tracked project metadata in pyproject.toml and uv.lock"
+        raise OSError(message)
+    if _project_name(tomllib.loads(manifest.after)) != name:
+        message = "planned changes did not update [project].name"
+        raise OSError(message)
+    packages: object = tomllib.loads(lockfile.after).get("package")
+    if not isinstance(packages, list) or not any(
+        isinstance(package, dict) and package.get("name") == name for package in packages
+    ):
+        message = "planned changes did not update the project in uv.lock"
+        raise OSError(message)
+
+
+def _warn_about_name(name: str) -> None:
+    if len(name) < _SHORT_NAME_LENGTH or "-" not in name:
+        _logger.warning(
+            "Warning: %r is short or single-word and may match unrelated text. "
+            "Review the preview with --diff before applying.",
+            name,
+        )
 
 
 def _styled(text: str, style: str = "1") -> str:
@@ -254,14 +337,16 @@ def rename_project(root: Path, name: str, *, write: bool, diff: bool) -> None:
 
     Raises:
         FileExistsError: If the destination already exists.
-        FileNotFoundError: If the template package is missing.
-        OSError: If required metadata is missing or the checkout is dirty before a write.
+        FileNotFoundError: If the current package is missing.
     """
-    replacements = _replacements(name)
-    source = root / "src" / "_".join(_TEMPLATE_WORDS)
-    destination = source.with_name(replacements[source.name])
+    manifest = root / "pyproject.toml"
+    with manifest.open("rb") as file:
+        old_name = _project_name(tomllib.load(file))
+    replacements = _replacements(old_name, name)
+    source = root / "src" / old_name.replace("-", "_")
+    destination = source.with_name(name.replace("-", "_"))
     if not source.is_dir() or source.is_symlink() or source.resolve() != source:
-        message = f"template package missing: {source.relative_to(root)}"
+        message = f"current package missing: {source.relative_to(root)}"
         raise FileNotFoundError(message)
 
     try:
@@ -274,10 +359,10 @@ def rename_project(root: Path, name: str, *, write: bool, diff: bool) -> None:
 
     lockfile = root / "uv.lock"
     changes = _plan(root, replacements)
-    if "pyproject.toml" not in changes or lockfile.name not in changes:
-        message = "expected tracked template metadata in pyproject.toml and uv.lock"
-        raise OSError(message)
     _check_dependency_name(lockfile, name)
+    _validate_metadata(changes, name)
+    _warn_about_name(old_name)
+    _warn_about_name(name)
 
     if write:
         _require_clean_checkout(root)
@@ -313,11 +398,12 @@ def main() -> None:
     _ = parser.add_argument("--quiet", "--quite", action="store_true", help="suppress the report")
     args = parser.parse_args(namespace=CliArguments())
 
-    logging.basicConfig(
-        level=logging.WARNING if args.quiet else logging.INFO,
-        format="%(message)s",
-        stream=sys.stdout,
-    )
+    logging.basicConfig(level=logging.WARNING, format="%(message)s")
+    if not args.quiet:
+        handler = logging.StreamHandler(sys.stdout)
+        _ = handler.addFilter(lambda record: record.levelno == logging.INFO)
+        _logger.addHandler(handler)
+        _logger.setLevel(logging.INFO)
 
     try:
         if not args.quiet and isinstance(sys.stdout, TextIOWrapper):
