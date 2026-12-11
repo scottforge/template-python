@@ -39,6 +39,11 @@ def test_main_calls_greet(monkeypatch: pytest.MonkeyPatch, called: dict[str, str
     """Test that main calls greet with the correct argument."""
 
     def mock_greet(name: str) -> str:
+        """Record the name passed to the greeting function.
+
+        Returns:
+            A placeholder greeting containing the supplied name.
+        """
         called["name"] = name
         return f"Mocked greeting for {name}"
 

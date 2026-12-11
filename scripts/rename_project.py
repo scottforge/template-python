@@ -69,6 +69,11 @@ def _git_output(root: Path, *args: str) -> bytes:
 
 
 def _single_word_pattern(path: Path, old: str) -> re.Pattern[str]:
+    """Build a search pattern for a single-word project name.
+
+    Returns:
+        A compiled pattern matching the reference formats supported for the file type.
+    """
     # shortcut: distinguish the template's reference formats, not arbitrary source syntax.
     module = rf"(?P<module>(?<=src/){old}|(?<![./:]){old}(?=\.[a-zA-Z_]))"
     quoted = rf"(?<=[\"']){old}(?=[\"'])"
@@ -90,6 +95,11 @@ def _single_word_pattern(path: Path, old: str) -> re.Pattern[str]:
 
 
 def _replace_names(path: Path, text: str, replacements: dict[str, str]) -> tuple[str, int]:
+    """Replace project-name spellings in file text.
+
+    Returns:
+        The updated text and the number of replacements made.
+    """
     old, new = next(iter(replacements.items()))
     if "-" in old:
         spellings = "|".join(re.escape(spelling) for spelling in replacements)
@@ -101,6 +111,11 @@ def _replace_names(path: Path, text: str, replacements: dict[str, str]) -> tuple
     count = 0
 
     def replace(match: re.Match[str]) -> str:
+        """Count replacements within a regex match.
+
+        Returns:
+            The rewritten import statement, package name, or project name spelling.
+        """
         nonlocal count
         if match.lastgroup == "imports":
             statement, renamed = re.subn(
@@ -144,6 +159,14 @@ def _plan(root: Path, replacements: dict[str, str]) -> dict[str, PlannedChange]:
 
 
 def _project_name(manifest: dict[str, object]) -> str:
+    """Validate the project name in a parsed TOML manifest.
+
+    Returns:
+        The lowercase kebab-case project name.
+
+    Raises:
+        TypeError: If the project name is missing or is not a valid string.
+    """
     project = manifest.get("project")
     name: object = project.get("name") if isinstance(project, dict) else None
     if not isinstance(name, str) or not _NAME_PATTERN.fullmatch(name):
@@ -204,6 +227,11 @@ def _check_dependency_name(lockfile: Path, name: str) -> None:
 
 
 def _validate_metadata(changes: dict[str, PlannedChange], name: str) -> None:
+    """Ensure planned changes update the project name in both metadata files.
+
+    Raises:
+        OSError: If either file has no planned change or does not contain the new name.
+    """
     manifest, lockfile = changes.get("pyproject.toml"), changes.get("uv.lock")
     if manifest is None or lockfile is None:
         message = "expected tracked project metadata in pyproject.toml and uv.lock"
@@ -220,6 +248,7 @@ def _validate_metadata(changes: dict[str, PlannedChange], name: str) -> None:
 
 
 def _warn_about_name(name: str) -> None:
+    """Warn when a project name may match unrelated text."""
     if len(name) < _SHORT_NAME_LENGTH or "-" not in name:
         _logger.warning(
             "Warning: %r is short or single-word and may match unrelated text. "

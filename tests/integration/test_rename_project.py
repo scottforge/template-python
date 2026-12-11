@@ -19,12 +19,18 @@ INVALID_ARGUMENT_EXIT = 2
 
 
 def _git(root: Path, *arguments: str) -> bytes:
+    """Run Git in the temporary repository.
+
+    Returns:
+        The command's standard output as bytes.
+    """
     git = shutil.which("git")
     assert git is not None
     return subprocess.run([git, *arguments], cwd=root, check=True, capture_output=True).stdout
 
 
 def _commit(root: Path) -> None:
+    """Stage and commit all changes Git picks up with `git add -A`."""
     _ = _git(root, "add", "-A")
     _ = _git(
         root,
@@ -77,6 +83,11 @@ def checkout(tmp_path: Path) -> Path:
 
 
 def _run_renamer(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+    """Run the project-renaming script against the temporary repository.
+
+    Returns:
+        The completed process with its exit status and captured text output.
+    """
     return subprocess.run(
         [sys.executable, str(RENAMER), "--project-path", root.name, *arguments],
         cwd=root.parent,
