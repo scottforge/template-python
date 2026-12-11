@@ -83,7 +83,7 @@ uv run template-python --name Alex --log-level DEBUG
 ### VS Code tasks
 
 The project includes several VS Code tasks for common development workflows:
-- **Sync** - Installs dependencies and updates the lockfile.
+- **Sync** - Installs dependencies from the lockfile without changing it.
 - **Run CLI** - Runs the `template-python` CLI without arguments.
 - **Test** - Runs the test suite with coverage reporting.
 - **Build distributions** - Builds the source distribution and wheel.
@@ -140,10 +140,12 @@ uv run prek validate-config prek.toml
 uv run prek install
 ```
 
-To run all hooks manually:
+Run both local hook stages with:
 ```bash
-# Check all existing files
-uv run prek run --all-files
+# Run pre-commit checks on all tracked files
+uv run --locked prek run --all-files --stage pre-commit
+# Run all pre-push hooks, including tests
+uv run --locked prek run --all-files --stage pre-push
 ```
 
 Keep the hooks up to date with:

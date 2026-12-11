@@ -3,26 +3,8 @@ name: Quality
 on:
   pull_request:
     branches: [main]
-    paths:
-      - '.github/workflows/**'
-      - 'src/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.python-version'
-      - 'prek.toml'
-      - 'pyproject.toml'
-      - 'uv.lock'
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/**'
-      - 'src/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - '.python-version'
-      - 'prek.toml'
-      - 'pyproject.toml'
-      - 'uv.lock'
   workflow_dispatch:
 
 permissions:
@@ -52,7 +34,7 @@ jobs:
         run: uv run --locked prek validate-config prek.toml
       - name: Run built-in prek hooks and actionlint
         env:
-          SKIP: ruff-check,ruff-format,ty,pytest
+          SKIP: ruff-check,ruff-format,ty
         run: uv run --locked prek run --all-files --stage pre-commit
       # CI should run lint checks, but not auto-fix them.
       - name: Run Ruff check

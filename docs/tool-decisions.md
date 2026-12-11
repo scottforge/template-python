@@ -79,7 +79,7 @@ Where:
 - `--no-workspace` avoids creating a workspace for multi-package projects
 
 Commit `uv.lock` to ensure reproducible dependency resolution.
-Use `uv sync --locked` in CI to prevent unintended lockfile changes.
+Use `uv sync --locked` for dependency synchronization so the committed lockfile is not changed.
 
 ### format and lint
 
@@ -162,7 +162,8 @@ The configuration enables both built-in and custom hooks:
 - Use read-only permissions unless elevated access is required.
 
 **Workflow decisions:**
-- Run quality, test, and build workflows on pull requests targeting `main`, pushes to `main`, and manual dispatch.
+- Run Quality, Tests, and Build on pull requests targeting `main`, pushes to `main`, and manual dispatch.
+- Run Quality without path filters because its hooks check files throughout the repository.
 - Keep release and deployment workflows optional.
 - Use the committed `uv.lock` for reproducibility.
 - Pin Actions to immutable commit SHAs.
