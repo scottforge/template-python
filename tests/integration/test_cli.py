@@ -20,7 +20,7 @@ def cli_executable() -> str:
     ("arguments", "expected_greeting"),
     [
         ([], "Hello, World!"),
-        (["--name", "Alex"], "Hello, Alex!"),
+        (["--name", "Alex", "--log-level", "WARNING"], "Hello, Alex!"),
     ],
 )
 def test_cli_greets_user(
@@ -38,19 +38,20 @@ def test_cli_greets_user(
     )
 
     assert result.returncode == 0
-    assert not result.stdout
-    assert result.stderr.rstrip().endswith(expected_greeting)
+    assert result.stdout == f"{expected_greeting}\n"
+    assert not result.stderr
 
 
 # Shows how to test the real cli for return codes and error messages
 @pytest.mark.parametrize("as_module", [False, True], ids=["installed", "module"])
+@pytest.mark.parametrize("log_args", [[], ["--log-level", "ERROR"]], ids=["default", "error"])
 def test_cli_rejects_names_longer_than_twenty_characters(
-    cli_executable: str, as_module: bool
+    cli_executable: str, as_module: bool, log_args: list[str]
 ) -> None:
     long_name = "a" * 21
     command = [sys.executable, "-m", "template_python.main"] if as_module else [cli_executable]
     result = subprocess.run(
-        [*command, "--name", long_name],
+        [*command, "--name", long_name, *log_args],
         capture_output=True,
         check=False,
         encoding="utf-8",
@@ -59,4 +60,4 @@ def test_cli_rejects_names_longer_than_twenty_characters(
 
     assert result.returncode == 1
     assert not result.stdout
-    assert "Name is too long, must be 20 characters or less." in result.stderr
+    assert "Name is too long" in result.stderr

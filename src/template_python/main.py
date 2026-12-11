@@ -32,11 +32,13 @@ def greet(name: str) -> str:
 def main(args: list[str] | None = None) -> int:
     """Start the main application.
 
+    Argument parsing exits directly with status zero for help or two for invalid arguments.
+
     Args:
         args: Optional command-line arguments.
 
     Returns:
-        Zero on success, one on failure, or two on usage errors.
+        Zero on success, one on failure, or two on usage errors (from arg parsing).
     """
     # Raises SystemExit(2) for invalid arguments or SystemExit(0) when help is requested.
     parsed = parse_args(args)
@@ -44,12 +46,13 @@ def main(args: list[str] | None = None) -> int:
 
     try:
         logger.debug("Application starting...")
-        logger.info(greet(parsed.name))
 
         # Application logic enters from here.
+        print(greet(parsed.name))
 
     except ValueError:
         logger.exception("Application error caught by main")
+        logger.critical("Exception in main, exiting with status 1")
         return 1
 
     logger.debug("Application stopped.")

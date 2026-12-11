@@ -82,8 +82,12 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**/*.py" = [
+    "print",
     "subprocess-without-shell-equals-true",
     "suspicious-subprocess-import",
+]
+"src/**/*.py" = [
+    "print",
 ]
 "tests/**/*.py" = [
     "ARG",
