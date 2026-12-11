@@ -3,8 +3,8 @@
 import logging
 import sys
 
-from .cli.parser import parse_args
-from .config.logging import configure_logging
+from template_python.cli.parser import parse_args
+from template_python.config.logging import configure_logging
 
 logger = logging.getLogger(__name__)
 configure_logging("INFO")

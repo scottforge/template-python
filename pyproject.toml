@@ -1,7 +1,7 @@
 [project]
 name = "template-python"
 version = "0.1.0"
-description = "Template for Python projects"
+description = "Template Python project with modern tooling and best practices."
 readme = "README.md"
 authors = [
     { name = "scottforge" }

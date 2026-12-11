@@ -2,7 +2,6 @@
 
 Aims to provide a universal template for Python projects, using modern tooling and best practices.
 Hand crafted for personal use and strict enforcement of code quality, especially for AI agents.
-See [decisions](docs/decisions.md) for rationale behind the choices made in this template.
 
 ## Features
 
@@ -15,9 +14,11 @@ See [decisions](docs/decisions.md) for rationale behind the choices made in this
 - [GitHub Actions](https://docs.github.com/en/actions) for continuous integration and security auditing.
 - Script to rename the project and package, including imports, tests, docs, and CI.
 
+See [decisions](docs/decisions.md) for rationale behind the modern tooling and best practices.
+
 ### Application starter
 
-The template includes a runnable greeting CLI as a small example to adapt for a new project.
+The project includes a runnable greeting CLI as a small example to adapt for a new project.
 
 **Entrypoint:**
 - The `template-python` command enters `main()` in `src/template_python/main.py`.
@@ -75,7 +76,7 @@ uv run template-python --name Alex --log-level DEBUG
 
 ### VS Code tasks
 
-The template includes several VS Code tasks for common development workflows:
+The project includes several VS Code tasks for common development workflows:
 - **Sync** - Installs dependencies and updates the lockfile.
 - **Run CLI** - Runs the `template-python` CLI without arguments.
 - **Test** - Runs the test suite with coverage reporting.

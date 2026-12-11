@@ -64,7 +64,7 @@ The template must pass the following checks:
 
 ### Environment
 
-These commands were used to initialize the template:
+These commands were used to initialize the project:
 ```bash
 uv init --package --build-backend uv --python 3.14 --no-workspace
 uv python pin 3.14

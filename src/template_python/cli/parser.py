@@ -1,4 +1,4 @@
-"""Command-line interface for the greeting application."""
+"""Command-line interface for the application."""
 
 import argparse
 import logging
@@ -29,7 +29,7 @@ def parse_args(args: list[str] | None = None) -> CliArguments:
         The parsed name and logging level.
     """
     # By default, exit_on_error=True so invalid arguments cause SystemExit(2).
-    parser = argparse.ArgumentParser(description="A simple greeting application.")
+    parser = argparse.ArgumentParser(description="A simple application.")
     parsed = CliArguments()
 
     _ = parser.add_argument(

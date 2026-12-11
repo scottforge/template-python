@@ -1,1 +1,1 @@
-"""Configuration, environment variables, and constants for the project."""
+"""Configuration, environment variables, and constants for the application."""
