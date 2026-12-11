@@ -20,12 +20,15 @@ class CliArguments(argparse.Namespace):
 def parse_args(args: list[str] | None = None) -> CliArguments:
     """Parse command-line arguments.
 
+    SystemExit is raised for invalid arguments (2) or when help is requested (0).
+
     Args:
         args: List of command-line arguments to parse. If None, defaults to sys.argv.
 
     Returns:
         The parsed name and logging level.
     """
+    # By default, exit_on_error=True so invalid arguments cause SystemExit(2).
     parser = argparse.ArgumentParser(description="A simple greeting application.")
     parsed = CliArguments()
 

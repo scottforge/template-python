@@ -46,20 +46,3 @@ def test_main_calls_greet(monkeypatch: pytest.MonkeyPatch, called: dict[str, str
 
     assert main([]) == 0
     assert called["name"] == "World"
-
-
-def test_main_returns_usage_error_and_logs_exception(
-    monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
-) -> None:
-    usage_error_status = 2
-    message = "invalid arguments"
-
-    def raise_usage_error(_args: list[str] | None) -> None:
-        raise ValueError(message)
-
-    monkeypatch.setattr("template_python.main.parse_args", raise_usage_error)
-
-    assert main([]) == usage_error_status
-    assert "Usage error caught by main." in caplog.text
-    assert "ValueError: invalid arguments" in caplog.text

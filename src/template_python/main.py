@@ -38,12 +38,9 @@ def main(args: list[str] | None = None) -> int:
     Returns:
         Zero on success, one on failure, or two on usage errors.
     """
-    try:
-        parsed = parse_args(args)
-        configure_logging(parsed.log_level)
-    except ValueError:
-        logger.exception("Usage error caught by main.")
-        return 2
+    # Raises SystemExit(2) for invalid arguments or SystemExit(0) when help is requested.
+    parsed = parse_args(args)
+    configure_logging(parsed.log_level)
 
     try:
         logger.debug("Application starting...")
