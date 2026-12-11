@@ -14,7 +14,7 @@ Hand crafted for personal use and strict enforcement of code quality, especially
 - [GitHub Actions](https://docs.github.com/en/actions) for continuous integration and security auditing.
 - Script to rename the project and package, including imports, tests, docs, and CI.
 
-See [decisions](docs/decisions.md) for rationale behind the modern tooling and best practices.
+See [tool decisions](docs/tool-decisions.md) for rationale behind the modern tooling and best practices.
 
 ### Application starter
 
