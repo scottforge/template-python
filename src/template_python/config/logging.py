@@ -15,7 +15,8 @@ LOGGING_LEVELS = {
     "CRITICAL": logging.CRITICAL,
 }
 # Looks like: yyyy-mm-dd hh:mm:ss,sss LEVEL    [filename:lineno] message
-LOGGING_FORMAT = "%(asctime)s %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s"
+LOGGING_FORMAT_DEBUG = "%(asctime)s %(levelname)-8s [%(filename)s:%(lineno)d] %(message)s"
+LOGGING_FORMAT = "%(levelname)-8s [%(filename)s:%(lineno)d] %(message)s"
 
 logging.addLevelName(TRACE, "TRACE")
 
@@ -39,7 +40,7 @@ def configure_logging(level: str) -> None:
 
     logging.basicConfig(
         level=numeric_level,
-        format=LOGGING_FORMAT,
+        format=LOGGING_FORMAT_DEBUG if numeric_level <= logging.DEBUG else LOGGING_FORMAT,
         stream=sys.stderr,
         force=True,
     )
