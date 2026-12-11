@@ -11,6 +11,7 @@ Hand crafted for personal use and strict enforcement of code quality, especially
 - [Ruff](https://docs.astral.sh/ruff) for formatting and linting.
 - [Ty](https://docs.astral.sh/ty) for fast type checking.
 - [Prek](https://pypi.org/project/prek) for pre-commit and pre-push git hooks.
+- [Twine](https://twine.readthedocs.io/en/stable/) for validating built distributions.
 - [GitHub Actions](https://docs.github.com/en/actions) for continuous integration and security auditing.
 - Script to rename the project and package, including imports, tests, docs, and CI.
 
@@ -85,8 +86,11 @@ The project includes several VS Code tasks for common development workflows:
 - **Sync** - Installs dependencies and updates the lockfile.
 - **Run CLI** - Runs the `template-python` CLI without arguments.
 - **Test** - Runs the test suite with coverage reporting.
+- **Build distributions** - Builds the source distribution and wheel.
+- **Check distributions** - Builds the distributions, then checks them with Twine.
 - **Prek: Install hooks** - Installs the `pre-commit` and `pre-push` hooks.
-- **Prek: Run hooks, lint, and tests** - Runs all configured hooks, fixes formatting/linting, and runs the test suite.
+- **Prek: Run pre-commit (lint)** - Runs the `pre-commit` hook on all files: Ruff formatting, lint, and type fixes.
+- **Prek: Run pre-push (lint + tests)** - Runs the `pre-push` hook on all files, which includes the test suite.
 - **Prek: Uninstall hooks** - Uninstalls the `pre-commit` and `pre-push` hooks.
 
 ## Development
@@ -145,6 +149,15 @@ uv run prek run --all-files
 Keep the hooks up to date with:
 ```bash
 uv run prek update
+```
+
+### Build and check distributions
+
+Remove `dist/` before building if it contains stale distributions.
+Build and check the source distribution and wheel locally with:
+```bash
+uv build --no-sources
+uv run --locked twine check --strict "dist/*"
 ```
 
 ### Continuous integration

@@ -49,7 +49,7 @@ jobs:
       - name: Build source distribution and wheel
         run: uv build --no-sources
       - name: Check distribution metadata and README rendering
-        run: uvx --from twine==6.2.0 twine check --strict dist/*
+        run: uv run --locked twine check --strict 'dist/*'
       - name: Install wheel in an isolated environment
         shell: bash
         run: |

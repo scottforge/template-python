@@ -9,7 +9,7 @@ updates:
     open-pull-requests-limit: 5
     groups:
       development-tools:
-        patterns: [prek, pytest, pytest-cov, ruff, ty]
+        patterns: [prek, pytest, pytest-cov, ruff, twine, ty]
 
   - package-ecosystem: github-actions
     directory: /

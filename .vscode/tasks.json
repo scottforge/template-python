@@ -39,6 +39,21 @@
       "type": "process"
     },
     {
+      "args": ["build", "--no-sources"],
+      "command": "uv",
+      "label": "Build distributions",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": ["run", "--locked", "twine", "check", "--strict", "dist/*"],
+      "command": "uv",
+      "dependsOn": "Build distributions",
+      "label": "Check distributions",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
       "args": [
         "run",
         "--locked",

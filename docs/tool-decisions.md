@@ -31,6 +31,7 @@ The template must pass the following checks:
 - Ruff formatting and linting.
 - ty static type checking.
 - pytest tests with coverage.
+- Building source and wheel distributions and validating them with Twine.
 - Building and executing the packaged application.
 - Git hooks and CI on supported platforms.
 
@@ -44,6 +45,7 @@ The template must pass the following checks:
 | uv_build | Lightweight packaging for pure-Python projects |
 | Ruff | Unified formatting and linting |
 | ty | Fast, modern static type checking |
+| Twine | Strict validation of distribution metadata and README rendering |
 | `logging` | Built-in and supports configurable handlers. |
 | `argparse` | Built-in with argument validation and help text generation. |
 | pytest | Fixtures, parametrization, readable assertions, and a broad plugin ecosystem.  |
@@ -127,6 +129,12 @@ The configuration enables both built-in and custom hooks:
 
 > Tests are not run on pre-commit to keep the commit process fast.
 
+### Distribution validation
+
+[Twine](https://twine.readthedocs.io/en/stable/) is used to validate the source distribution and wheel after building with `uv build`.
+- Twine checks the distribution metadata and README rendering, but does not install or execute the packaged application.
+- Should be used in GitHub Actions, not in prek hooks.
+
 ### Continuous integration
 
 [GitHub Actions](https://docs.github.com/en/actions) enforces the same quality standards used locally.
@@ -142,7 +150,8 @@ The configuration enables both built-in and custom hooks:
 - Collect pytest coverage across the test matrix.
 
 **Build:**
-- Build both the source distribution and wheel, then validate them with Twine.
+- Build both the source distribution and wheel with `uv build`, then validate them with Twine.
+- Run `twine check --strict` on the resulting distributions.
 - Install the wheel in an isolated environment for a CLI smoke test.
 
 **Security:**
