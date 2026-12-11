@@ -121,8 +121,10 @@ The configuration enables both built-in and custom hooks:
 - Ensures source files follow the naming convention of `src/<package_name>/<module_name>.py`.
 - Ensures test files follow the naming convention of `tests/test_<module_name>.py`.
 - The local `pre-commit` hook applies available Ruff formatting, lint, and type fixes.
-- The local `pre-push` hook runs tests before pushing to the remote repository.
+- The local `pre-push` hook also runs tests before pushing to the remote repository.
 - [Actionlint](https://github.com/rhysd/actionlint) hook is used to validate GitHub Actions workflow files.
+
+> Tests are not run on pre-commit to keep the commit process fast.
 
 ### Continuous integration
 

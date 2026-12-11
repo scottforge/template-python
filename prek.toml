@@ -60,9 +60,18 @@ pass_filenames = false
 always_run = true
 
 [[repos.hooks]]
-id = "pytest"
-name = "Tests"
-entry = "uv run --locked pytest"
+id = "pytest-unit"
+name = "pytest unit tests"
+entry = "uv run --locked pytest tests/unit"
+language = "system"
+pass_filenames = false
+always_run = true
+stages = ["pre-push"]
+
+[[repos.hooks]]
+id = "pytest-integration"
+name = "pytest integration tests"
+entry = "uv run --locked pytest tests/integration"
 language = "system"
 pass_filenames = false
 always_run = true

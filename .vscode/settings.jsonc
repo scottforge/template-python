@@ -4,6 +4,7 @@
     "basedpyright.analysis.autoSearchPaths": true,
     "basedpyright.analysis.useLibraryCodeForTypes": true,
     "basedpyright.disableLanguageServices": false,  // Enabled. Conflicts with `pylance` and `ty`
+    "git.commandsToLog": ["push"],  // To show prek hook output in the terminal when `git push` is run.
     "python.analysis.typeCheckingMode": "off",  // Disabled. Conflicts with `basedpyright` and `ty`
     "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
     "python.envFile": "${workspaceFolder}/.env",

@@ -106,7 +106,7 @@ uv run ty check --fix
 
 Several hooks are configured in `prek.toml`:
 - The `pre-commit` hook applies available Ruff formatting, lint, and type fixes.
-- The `pre-push` hook runs tests before pushing to the remote repository.
+- The `pre-push` hook also runs tests before pushing to the remote repository.
 
 Validate and install all hooks with:
 ```bash

@@ -56,10 +56,27 @@
         "--locked",
         "prek",
         "run",
-        "--all-files"
+        "--all-files",
+        "--stage",
+        "pre-commit"
       ],
       "command": "uv",
-      "label": "Prek: Run hooks, lint, and tests",
+      "label": "Prek: Run pre-commit (lint)",
+      "problemMatcher": [],
+      "type": "process"
+    },
+    {
+      "args": [
+        "run",
+        "--locked",
+        "prek",
+        "run",
+        "--all-files",
+        "--stage",
+        "pre-push"
+      ],
+      "command": "uv",
+      "label": "Prek: Run pre-push (lint + tests)",
       "problemMatcher": [],
       "type": "process"
     },
