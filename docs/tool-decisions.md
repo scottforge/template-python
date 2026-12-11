@@ -2,14 +2,14 @@
 
 ## Purpose
 
-This curated template provides a reproducible, strict, and minimal starting point for modern Python applications.
-It is optimized for both human and AI-assisted development.
+This curated template provides a standard starting point for modern Python applications.
+It is optimized for both human and AI-assisted development, using strict best practices.
 
 ### Principles
 
 1. **Correctness first:** Catch defects with static analysis and tests before runtime.
 2. **Convention over configuration:** Prefer widely adopted standards with minimal customization.
-3. **Reproducibility:** Lock dependencies and use consistent validation across local development and CI.
+3. **Reproducibility:** Lock project dependencies and use consistent validation across local development and CI.
 4. **Explicit exceptions:** Disable rules only when they conflict with project goals or produce unreasonable false positives.
 5. **Minimal dependencies:** Add tooling only when it fulfills a distinct requirement.
 6. **Maintainability:** Prefer configurations that remain understandable and practical as tools evolve.
@@ -70,7 +70,7 @@ These commands were used to initialize the project:
 ```bash
 uv init --package --build-backend uv --python 3.14 --no-workspace
 uv python pin 3.14
-uv add --dev ruff ty pytest pytest-cov prek
+uv add --dev ruff ty pytest pytest-cov prek twine
 ```
 
 Where:
@@ -79,7 +79,8 @@ Where:
 - `--no-workspace` avoids creating a workspace for multi-package projects
 
 Commit `uv.lock` to ensure reproducible dependency resolution.
-Use `uv sync --locked` for dependency synchronization so the committed lockfile is not changed.
+Locally, `uv sync` and `uv run` use the existing compatible lockfile and update it only when dependency changes require it.
+Use `--locked` in CI so outdated lockfiles fail instead of being updated.
 
 ### format and lint
 
@@ -125,7 +126,7 @@ The configuration enables both built-in and custom hooks:
 - Ensures test files follow the naming convention of `tests/test_<module_name>.py`.
 - The local `pre-commit` hook applies available Ruff formatting, lint, and type fixes.
 - The local `pre-push` hook also runs tests before pushing to the remote repository.
-- [Actionlint](https://github.com/rhysd/actionlint) hook is used to validate GitHub Actions workflow files.
+- [Actionlint](https://github.com/rhysd/actionlint) hook is used to validate GitHub Actions workflow files (version maintained by `prek update`).
 
 > Tests are not run on pre-commit to keep the commit process fast.
 
@@ -165,7 +166,7 @@ The configuration enables both built-in and custom hooks:
 - Run Quality, Tests, and Build on pull requests targeting `main`, pushes to `main`, and manual dispatch.
 - Run Quality without path filters because its hooks check files throughout the repository.
 - Keep release and deployment workflows optional.
-- Use the committed `uv.lock` for reproducibility.
+- Use the committed `uv.lock` for CI reproducibility, but allow plain `uv sync` in local development.
 - Pin Actions to immutable commit SHAs.
 
 ### Editor config

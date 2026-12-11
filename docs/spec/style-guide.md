@@ -1,5 +1,5 @@
 # Python 3.14 style guide
-**Version 0.2.0** · Companion to the [engineering decisions](../decisions.md)
+**Version 0.2.0** · Companion to the [engineering decisions](../tool-decisions.md)
 
 ---
 
