@@ -38,17 +38,22 @@ The project includes a runnable greeting CLI as a small example to adapt for a n
 
 ### Name your project
 
-From a fresh Git checkout, choose a lowercase project name with hyphens between words.
-The first command previews the replacements and package move. Add `--write` to apply them.
+From a fresh Git checkout, choose a lowercase project name using hyphens between words.
+By default, the script previews changes without modifying any files.
 
 ```bash
+# Preview changes
 uv run scripts/rename_project.py real-project-name
+# Preview the proposed edits line by line
+uv run scripts/rename_project.py real-project-name --diff
+# Apply changes
 uv run scripts/rename_project.py real-project-name --write
 ```
 
-The script updates tracked text files, including the package metadata, lockfile, imports, tests, docs, and CI.
-It moves the package directory under `src/` and leaves the changes unstaged for review.
-Run it once, then review `git status --short` and continue with setup below.
+The script updates tracked text files, including package metadata, imports, tests, documentation, CI workflows, and the lockfile.
+It also renames the package directory under `src/` and leaves changes unstaged for review.
+
+See the [rename script guide](docs/spec/rename-project.md) for flags, output, and exit codes.
 
 ## Usage
 
