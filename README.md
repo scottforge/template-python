@@ -105,10 +105,10 @@ Tests are grouped by scope:
 
 Run the test suite with coverage reporting:
 ```bash
-uv run pytest --cov=src --cov-report=term-missing
+uv run pytest --cov --cov-report=term-missing
 ```
 
-> Minimum coverage is set to **80%** in `pyproject.toml`.
+> Minimum coverage is set to **80%** in `pyproject.toml` and includes both `src/` and `scripts/` directories.
 
 ### Linting
 

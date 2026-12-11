@@ -7,7 +7,8 @@ authors = [
     { name = "scottforge" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+]
 
 [project.scripts]
 template-python = "template_python.main:main"
@@ -29,6 +30,7 @@ dev = [
 [tool.coverage.run]
 branch = true
 patch = ["subprocess"]
+source = ["src", "scripts"]
 
 [tool.coverage.report]
 fail_under = 80

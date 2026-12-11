@@ -1,5 +1,5 @@
 # Project rename script
-**Version 1.0.0** · CLI reference
+**Version 1.1.0** · CLI reference
 
 ---
 
@@ -15,10 +15,11 @@ Treat `[?]` blocks as unverified.
 
 **[SPEC]**
 ```bash
-uv run scripts/rename_project.py real-project-name [--write] [--diff] [--quiet]
+uv run scripts/rename_project.py real-project-name [--project-path PATH] [--write] [--diff] [--quiet]
 ```
 
-- Run from a Git checkout of the template or an already renamed project.
+- The target must be a Git checkout of the template or an already renamed project.
+- Relative paths passed to `--project-path` are resolved from the current working directory.
 - The name must start with a letter and use lowercase ASCII letters, digits, and single hyphens between words.
 - Reserved names, the current project name, and names already in `uv.lock` are rejected.
 - A current or requested name shorter than five characters or without a hyphen triggers a warning.
@@ -27,6 +28,7 @@ uv run scripts/rename_project.py real-project-name [--write] [--diff] [--quiet]
 | Flag | Behavior |
 | --- | --- |
 | `--write` | Apply the rename. Without it, the script previews the rename without writing. |
+| `--project-path PATH` | Select the target checkout. Defaults to the checkout containing the script. |
 | `--diff` | Include a unified diff of the proposed text changes. Directory moves appear separately. |
 | `--quiet`, `--quite` | Suppress normal output, including `--diff`. Warnings and errors still go to stderr. |
 
@@ -36,7 +38,7 @@ uv run scripts/rename_project.py real-project-name [--write] [--diff] [--quiet]
 - The script reads the current `[project].name` from `pyproject.toml` and replaces its kebab-case, snake-case, lowercase spaced, and title-case spellings.
 - For a single-word current name, the script matches common import, CLI, and configuration references used by the template.
   Check custom references in the diff.
-- It updates tracked UTF-8 text and skips the rename script itself, symlinks, paths through symlinked directories, and files with NUL bytes.
+- It updates tracked UTF-8 text in the selected checkout and skips `scripts/rename_project.py`, the running script, symlinks, paths through symlinked directories, and files with NUL bytes.
 - It moves the import package under `src/` and refuses to overwrite an existing destination.
 - Preview works with local changes. `--write` requires a clean checkout with no staged, unstaged, or unignored untracked changes.
 - `--write` also refuses Git index flags that can hide edits: `assume-unchanged` and `skip-worktree`.
@@ -64,4 +66,5 @@ Commit the changes before applying another rename.
 ## 4. Changelog
 
 **[NOTE]**
+- `1.1.0`: Added `--project-path` to target a different checkout while running the original script.
 - `1.0.0`: Documented the rename report, diff and quiet flags, and clean-checkout requirement.

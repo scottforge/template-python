@@ -10,7 +10,7 @@
     "python.envFile": "${workspaceFolder}/.env",
     "python.languageServer": "None",  // Disabled. Conflicts with `basedpyright` and `ty`
     "python.testing.pytestArgs": [
-        "--cov=src",
+        "--cov",
         "--cov-report=term-missing"
     ],
     "python.testing.pytestEnabled": true,

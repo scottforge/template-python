@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).parents[2]
+RENAMER_PATH = Path("scripts/rename_project.py")
+RENAMER = Path(__file__).parents[2] / RENAMER_PATH
 TEMPLATE_WORDS = ("template", "python")
 OLD_HYPHEN = "-".join(TEMPLATE_WORDS)
 OLD_IMPORT = "_".join(TEMPLATE_WORDS)
@@ -57,7 +58,7 @@ def checkout(tmp_path: Path) -> Path:
             ),
             encoding="utf-8",
         ),
-        "scripts/rename_project.py": (ROOT / "scripts" / "rename_project.py").read_bytes(),
+        RENAMER_PATH.as_posix(): f"# {OLD_HYPHEN}\n".encode(),
         "tracked.txt": bytes(
             f"{OLD_HYPHEN} {OLD_IMPORT} {OLD_SPACED} {OLD_TITLE}\r\n", encoding="utf-8"
         ),
@@ -77,7 +78,7 @@ def checkout(tmp_path: Path) -> Path:
 
 def _run_renamer(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(root / "scripts" / "rename_project.py"), *arguments],
+        [sys.executable, str(RENAMER), "--project-path", root.name, *arguments],
         cwd=root.parent,
         capture_output=True,
         check=False,
@@ -113,6 +114,7 @@ def test_preview_and_write_only_change_tracked_text(checkout: Path) -> None:
     expected = f"{new_name} new_project new project New Project\r\n"
     assert (checkout / "tracked.txt").read_bytes() == expected.encode()
     assert (checkout / "binary.dat").read_bytes() == b"\xff" + OLD_HYPHEN.encode()
+    assert (checkout / RENAMER_PATH).read_bytes() == f"# {OLD_HYPHEN}\n".encode()
     assert (checkout / "ignored.txt").read_text(encoding="utf-8") == OLD_HYPHEN
     assert not (checkout / "untracked.txt").exists()
     package = checkout / "src" / "new_project"
@@ -225,7 +227,7 @@ def test_diff_is_read_only_and_uses_git_paths(checkout: Path) -> None:
     _ = _git(checkout, "add", extra.name)
 
     result = subprocess.run(
-        [sys.executable, str(checkout / "scripts" / "rename_project.py"), "new-project", "--diff"],
+        [sys.executable, str(RENAMER), "--project-path", str(checkout), "new-project", "--diff"],
         cwd=checkout,
         capture_output=True,
         check=False,

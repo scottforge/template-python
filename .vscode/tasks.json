@@ -26,7 +26,7 @@
         "run",
         "--locked",
         "pytest",
-        "--cov=src",
+        "--cov",
         "--cov-report=term-missing"
       ],
       "command": "uv",

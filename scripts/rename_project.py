@@ -124,11 +124,11 @@ def _plan(root: Path, replacements: dict[str, str]) -> dict[str, PlannedChange]:
         Changes keyed by checkout-relative POSIX paths.
     """
     changes: dict[str, PlannedChange] = {}
-    script = Path(__file__).resolve()
+    scripts = (Path(__file__).resolve(), root / "scripts" / "rename_project.py")
     tracked = _git_output(root, "ls-files", "-z", "--deduplicate")
     for entry in filter(None, tracked.split(b"\0")):
         path = root / os.fsdecode(entry)
-        if path == script or not path.is_file() or path.is_symlink() or path.resolve() != path:
+        if path in scripts or not path.is_file() or path.is_symlink() or path.resolve() != path:
             continue
         content = path.read_bytes()
         if b"\0" in content:
@@ -382,6 +382,7 @@ class CliArguments:
     """Command-line arguments for the project rename script."""
 
     name: str = ""
+    project_path: Path | None = None
     write: bool = False
     diff: bool = False
     quiet: bool = False
@@ -391,6 +392,12 @@ def main() -> None:
     """Preview a project rename or apply it with --write."""
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, color=False)
     _ = parser.add_argument("name", help="new project name in lowercase kebab-case")
+    _ = parser.add_argument(
+        "--project-path",
+        type=Path,
+        metavar="PATH",
+        help="target checkout (default: script checkout)",
+    )
     _ = parser.add_argument("--write", action="store_true", help="apply the rename")
     _ = parser.add_argument(
         "--diff", action="store_true", help="show a unified diff of text changes"
@@ -409,9 +416,12 @@ def main() -> None:
         if not args.quiet and isinstance(sys.stdout, TextIOWrapper):
             # Keep Unicode report characters and existing patch line endings on Windows.
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-        rename_project(
-            Path(__file__).resolve().parents[1], args.name, write=args.write, diff=args.diff
+        root = (
+            Path(__file__).resolve().parents[1]
+            if args.project_path is None
+            else args.project_path.resolve()
         )
+        rename_project(root, args.name, write=args.write, diff=args.diff)
     except _InvalidNameError as error:
         parser.error(str(error))
     except (OSError, TypeError, UnicodeError, tomllib.TOMLDecodeError) as error:
